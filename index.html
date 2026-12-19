@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>askima🫰🏻</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background:
+        radial-gradient(circle at 50% 20%, rgba(120, 165, 130, 0.14), transparent 55%),
+        radial-gradient(circle at 50% 100%, rgba(255, 190, 140, 0.06), transparent 50%),
+        #001849;
+      color: #3f003f;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px 14px;
+    }
+    .gift-frame {
+      width: min(94vw, 860px);
+      background: rgba(11, 14, 20, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow:
+        0 24px 70px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .top-note {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(238, 242, 246, 0.62);
+      margin-bottom: 14px;
+      padding: 0 4px;
+    }
+    .stage {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #040507;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .overlay-btn {
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      width: fit-content;
+      height: fit-content;
+      background: rgba(10, 14, 20, 0.8);
+      color: #f4f7fa;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(8px);
+      padding: 12px 22px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+    .overlay-btn:hover {
+      transform: translateY(-1px);
+      background: rgba(24, 32, 46, 0.94);
+      border-color: rgba(255, 255, 255, 0.38);
+    }
+    .overlay-btn.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .footer-note {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 13px;
+      color: rgba(238, 242, 246, 0.84);
+      line-height: 1.6;
+    }
+    .footer-note span {
+      display: block;
+      margin-top: 2px;
+      font-size: 11px;
+      color: rgba(238, 242, 246, 0.45);
+    }
+
+    .code-deck {
+      margin-top: 14px;
+      background: #07090e;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      font-size: 11px;
+      color: rgba(238, 242, 246, 0.62);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .code-status {
+      color: #7ee787;
+    }
+    .code-stream {
+      height: 170px;
+      overflow: hidden;
+      padding: 10px 14px;
+      font-size: 11.5px;
+      line-height: 1.55;
+      color: #c9d6e5;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+    .code-line {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 12px;
+      white-space: pre;
+    }
+    .ln {
+      color: rgba(238, 242, 246, 0.25);
+      user-select: none;
+      text-align: right;
+    }
+    .tok-cm  { color: #6e7681; font-style: italic; }
+    .tok-kw  { color: #ff7b72; }
+    .tok-str { color: #a5d6ff; }
+    .tok-num { color: #79c0ff; }
+    .tok-fn  { color: #d2a8ff; }
+
+    .cursor {
+      display: inline-block;
+      width: 7px;
+      height: 12px;
+      background: #7ee787;
+      vertical-align: -2px;
+      margin-left: 2px;
+      animation: blink 0.85s steps(1) infinite;
+    }
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="gift-frame">
+    <div class="top-note">
+      <span id="meta">hazır</span>
+    </div>
+
+    <div class="stage">
+      <video id="vid" src="kertenkele.mp4" loop muted playsinline preload="auto" style="display:none;"></video>
+      <canvas id="out" width="1400" height="900"></canvas>
+      <button id="playBtn" class="overlay-btn" type="button">acsana</button>
+    </div>
+
+    <div class="footer-note">
+      canimin ici for you
+      <span id="counter">char</span>
+    </div>
+
+    <div class="code-deck" aria-hidden="true">
+      <div class="code-header">
+        <span>mutlu.j<span>
+        <span class="code-status" id="codeStatus">beklemede</span>
+      </div>
+      <div class="code-stream" id="codeStream"></div>
+    </div>
+  </div>
+
+  <script id="sourceCode">
+  
+    const CONFIG = {
+      cols: 110,
+      charScale: 1.02,
+      threshold: 0.12,
+      charAspectFix: 0.58,
+      colorBoost: 1.16,
+      chars: "DENİZ<3deniz",
+      typingSpeedMs: 24,
+      maxVisibleLines: 9
+    };
+
+    const vid = document.getElementById("vid");
+    const canvas = document.getElementById("out");
+    const ctx = canvas.getContext("2d");
+    const playBtn = document.getElementById("playBtn");
+    const meta = document.getElementById("meta");
+    const counter = document.getElementById("counter");
+    const codeStream = document.getElementById("codeStream");
+    const codeStatus = document.getElementById("codeStatus");
+
+
+    const work = document.createElement("canvas");
+    const wctx = work.getContext("2d", { willReadFrequently: true });
+
+    let rafId = null;
+    let lastDrawnCount = 0;
+
+    function syncCanvasAspect() {
+      if (vid.videoWidth && vid.videoHeight) {
+        canvas.width = 1400;
+        canvas.height = Math.max(500, Math.round(1400 / (vid.videoWidth / vid.videoHeight)));
+      }
+    }
+
+    function drawFrame() {
+      if (vid.paused || vid.ended) return;
+
+      const aspect = vid.videoHeight && vid.videoWidth ? vid.videoHeight / vid.videoWidth : 9 / 16;
+      const cols = CONFIG.cols;
+      const rows = Math.max(24, Math.round(cols * aspect * CONFIG.charAspectFix));
+
+      work.width = cols;
+      work.height = rows;
+
+      wctx.filter = "contrast(1.65) brightness(1.18) saturate(1.35)";
+      wctx.drawImage(vid, 0, 0, cols, rows);
+      wctx.filter = "none";
+
+      const { data } = wctx.getImageData(0, 0, cols, rows);
+
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = "#040507";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const cellW = canvas.width / cols;
+      const cellH = canvas.height / rows;
+      const fontSize = Math.max(10, Math.floor(Math.min(cellW * 1.15, cellH) * CONFIG.charScale));
+
+      ctx.font = `800 ${fontSize}px "Consolas", "Courier New", monospace`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.shadowColor = "rgba(0, 0, 0, 0.9)";
+      ctx.shadowBlur = 2;
+
+      let drawn = 0;
+
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+          const i = (y * cols + x) * 4;
+          const r = data[i];
+          const g = data[i + 1];
+          const b = data[i + 2];
+          const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+
+          if (lum < CONFIG.threshold) continue;
+
+          const idx = Math.min(CONFIG.chars.length - 1, Math.floor(lum * CONFIG.chars.length));
+          const ch = CONFIG.chars[idx];
+
+          ctx.fillStyle = `rgb(${Math.min(255, Math.round(r * CONFIG.colorBoost))},${Math.min(255, Math.round(g * CONFIG.colorBoost))},${Math.min(255, Math.round(b * CONFIG.colorBoost))})`;
+          ctx.fillText(ch, (x + 0.5) * cellW, (y + 0.5) * cellH);
+          drawn++;
+        }
+      }
+
+      lastDrawnCount = drawn;
+      counter.textContent = `chars: ${drawn}`;
+      rafId = requestAnimationFrame(drawFrame);
+    }
+
+    const rawLines = document.getElementById("sourceCode").textContent
+      .split("\n")
+      .map((line) => line.replace(/^\s{4}/, ""))
+      .filter((line) => line.trim().length > 0);
+
+    let linePos = 0;
+    let charPos = 0;
+    let history = [];
+    let typingTimer = null;
+
+    function escapeHtml(text) {
+      return text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function highlightLine(text) {
+      const escaped = escapeHtml(text);
+      const commentIdx = escaped.indexOf("//");
+      let codePart = escaped;
+      let commentPart = "";
+
+      if (commentIdx !== -1) {
+        codePart = escaped.slice(0, commentIdx);
+        commentPart = `<span class="tok-cm">${escaped.slice(commentIdx)}</span>`;
+      }
+
+      codePart = codePart
+        .replace(/(&quot;[^&]*&quot;|"[^"]*"|'[^']*'|`[^`]*`)/g, '<span class="tok-str">$1</span>')
+        .replace(/\b(const|let|var|function|if|return|for|continue|await)\b/g, '<span class="tok-kw">$1</span>')
+        .replace(/\b([a-zA-Z_][a-zA-Z0-9_]*)\s*(?=\()/g, '<span class="tok-fn">$1</span>')
+        .replace(/\b(\d+(?:\.\d+)?)\b/g, '<span class="tok-num">$1</span>');
+
+      return codePart + commentPart;
+    }
+
+    function stepTyping() {
+      const lineNum = (linePos % rawLines.length) + 1;
+      const currentLine = rawLines[linePos % rawLines.length];
+
+      if (charPos <= currentLine.length) {
+        const visibleHtml = highlightLine(currentLine.slice(0, charPos));
+        const viewHistory = history.slice(-(CONFIG.maxVisibleLines - 1));
+
+        const historyHtml = viewHistory
+          .map((item) => `<div class="code-line"><span class="ln">${item.num}</span><span>${item.html}</span></div>`)
+          .join("");
+
+        const activeHtml = `<div class="code-line"><span class="ln">${lineNum}</span><span>${visibleHtml}<span class="cursor"></span></span></div>`;
+        codeStream.innerHTML = historyHtml + activeHtml;
+        charPos++;
+      } else {
+        history.push({ num: lineNum, html: highlightLine(currentLine) });
+        if (history.length > 60) history.shift();
+        linePos++;
+        charPos = 0;
+      }
+    }
+
+    function startTyping() {
+      if (typingTimer) return;
+      codeStatus.textContent = "yaziyo";
+      typingTimer = setInterval(stepTyping, CONFIG.typingSpeedMs);
+    }
+
+    function stopTyping(label = "durdu") {
+      clearInterval(typingTimer);
+      typingTimer = null;
+      codeStatus.textContent = label;
+    }
+
+    vid.addEventListener("loadedmetadata", () => {
+      syncCanvasAspect();
+      meta.textContent = `${vid.videoWidth}×${vid.videoHeight}`;
+      stepTyping();
+    });
+
+
+    ;
+
+    playBtn.addEventListener("click", async () => {
+      syncCanvasAspect();
+      try {
+        await vid.play();
+        playBtn.classList.add("hidden");
+        meta.textContent = "mutlu";
+        startTyping();
+        drawFrame();
+      } catch {
+        counter.textContent = "sunucu ac tm";
+      }
+    });
+
+    canvas.addEventListener("click", async () => {
+      if (vid.paused) {
+        await vid.play();
+        playBtn.classList.add("hidden");
+        meta.textContent = "canlı";
+        startTyping();
+        drawFrame();
+      } else {
+        vid.pause();
+        cancelAnimationFrame(rafId);
+        stopTyping("durdu");
+        playBtn.textContent = "niye durdurdun";
+        playBtn.classList.remove("hidden");
+        meta.textContent = "durma saklama hislerini tutma";
+      }
+    });
+  </script>
+</body>
+</html>
